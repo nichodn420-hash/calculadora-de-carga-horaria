@@ -90,7 +90,7 @@ h1 {
 
 .workbench {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(160px, 15vw, 204px);
+  grid-template-columns: minmax(0, 1fr) clamp(184px, 17vw, 228px);
   align-items: start;
   gap: 18px;
 }
@@ -235,7 +235,7 @@ h1 {
 .button-primary:hover, .button-install:hover { background: #e1ebff; }
 .button-install { border-color: #cbdafe; }
 
-input:focus, .button:focus-visible, .mascot-button:focus-visible {
+input:focus, .button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -337,125 +337,64 @@ input:focus, .button:focus-visible, .mascot-button:focus-visible {
 .minute-hand { height: 68px; transform: translateX(-50%) rotate(var(--minute-hand)); }
 
 .mascot {
-  align-self: center;
-  padding: 0 4px;
-  color: var(--label);
-}
-
-.mascot-button {
   display: grid;
   justify-items: center;
-  width: 100%;
-  gap: 4px;
-  padding: 0;
-  color: inherit;
-  border: 0;
-  border-radius: 16px;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
+  gap: 8px;
+  align-self: center;
 }
 
-.mascot-bubble {
+.mascot-advice {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 11px;
-  color: var(--blue-dark);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px #223b6510;
-  font-size: 13px;
-  line-height: 1.35;
-  font-weight: 650;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 12px 8px;
+  border-radius: 16px;
 }
 
-.mascot-bubble::after {
+.mascot-advice h2 {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+
+.mascot-advice::after {
   content: '';
   position: absolute;
-  bottom: -4px;
-  left: calc(50% - 4px);
-  width: 8px;
-  height: 8px;
-  background: inherit;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  top: -5px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
   transform: rotate(45deg);
-}
-
-.mascot-button:hover .mascot-bubble, .mascot-button[aria-expanded='true'] .mascot-bubble {
-  background: var(--blue-wash);
 }
 
 .mascot-stage {
   display: grid;
   place-items: center;
-  width: 156px;
-  min-height: 176px;
+  width: min(100%, 172px);
   background: radial-gradient(circle closest-side, var(--blue-wash) 96%, transparent 97%);
 }
 
 .mascot-sprite {
   display: block;
   width: auto;
-  height: 176px;
+  height: 208px;
   image-rendering: pixelated;
-  transform-origin: 50% 90%;
-}
-
-.mascot-reacting { animation: mascot-greeting 260ms steps(5, end) both; }
-
-@keyframes mascot-greeting {
-  50% { transform: translateY(-7px) rotate(-4deg); }
-}
-
-.mascot.is-following .mascot-sprite { visibility: hidden; }
-
-.mascot-runner {
-  --runner-size: 92px;
-  position: fixed;
-  z-index: 5;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: var(--runner-size);
-  height: var(--runner-size);
-  pointer-events: none;
-  image-rendering: pixelated;
-}
-
-.mascot-runner[hidden] { display: none; }
-.runner-resting { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.runner-cycle {
-  display: none;
-  width: 100%;
-  height: 100%;
-  background: var(--run-cycle) 0 center / 400% 100% no-repeat;
-}
-
-.mascot-runner.is-running .runner-resting { display: none; }
-.mascot-runner.is-running .runner-cycle { display: block; animation: mascot-run 400ms steps(4, end) infinite; }
-.mascot-runner[data-facing='left'] .runner-cycle { transform: scaleX(-1); }
-
-@keyframes mascot-run {
-  to { background-position-x: calc(-4 * var(--runner-size)); }
 }
 
 .mascot-tip {
-  margin-top: 4px;
-  padding: 8px 10px;
+  margin: 6px 0 4px;
   color: var(--label);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
   font-size: 13px;
-  line-height: 1.4;
-  text-align: center;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
+
+.mascot-next { padding-inline: 8px; color: var(--blue-dark); background: var(--blue-wash); }
+.mascot-next:hover { background: #e1ebff; }
 
 .summary { margin-top: 20px; padding: 24px 32px; }
 .summary h2 { font-size: 18px; }
@@ -517,12 +456,9 @@ input:focus, .button:focus-visible, .mascot-button:focus-visible {
 
 @media (max-width: 1000px) {
   .workbench { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .mascot { justify-self: start; padding: 0 8px; }
-  .mascot-button { grid-template-columns: max-content max-content; align-items: center; justify-items: start; gap: 8px; }
-  .mascot-stage { grid-row: 1; grid-column: 1; width: 64px; min-height: 80px; }
-  .mascot-sprite { height: 80px; }
-  .mascot-bubble::after { top: calc(50% - 4px); bottom: auto; left: -4px; transform: rotate(135deg); }
-  .mascot-tip { max-width: 32ch; text-align: left; }
+  .mascot { width: min(100%, 420px); grid-template-columns: 76px minmax(0, 1fr); align-items: center; }
+  .mascot-sprite { height: 104px; }
+  .mascot-advice::after { top: calc(50% - 5px); left: -6px; transform: rotate(-45deg); }
   .workbench + .summary { margin-top: 12px; }
 }
 
@@ -571,6 +507,4 @@ input:focus, .button:focus-visible, .mascot-button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .button { transition: none; }
   .button:active { transform: none; }
-  .mascot-reacting { animation: none; }
-  .mascot-runner { display: none; }
 }

@@ -26,7 +26,7 @@ const emptyValues: Values = { arrival: '', departure: '', work: '', breakTime: '
 
 export function App() {
   const [mode, setMode] = useState<Mode>('departure');
-  const [values, setValues] = useState(defaultValues);
+  const [values, setValues] = useState(emptyValues);
   const [visited, setVisited] = useState<Partial<Record<Field['name'], boolean>>>({});
   const clockInput = useRef<HTMLInputElement>(null);
 
@@ -162,7 +162,7 @@ export function App() {
 
           <ShiftResult mode={mode} shift={shift} resultTime={resultTime} />
         </div>
-        <Mascot resultTime={resultTime} dayOffset={shift?.dayOffset ?? 0} />
+        <Mascot />
       </div>
 
       <section className="summary surface" aria-labelledby="summary-title">
