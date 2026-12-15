@@ -13,7 +13,9 @@ npm run dev
 
 Abra a URL exibida pelo Vite. Em **Calcular saída**, informe a entrada. Em **Calcular entrada**, informe a saída. Preencha também a carga horária e o intervalo. Digite os horários como `06:40` ou `0640`. Entrada e saída aceitam `00:00` a `23:59`. A carga e o intervalo aceitam durações de `00:00` a `99:59`.
 
-Os campos começam vazios. Use **Restaurar padrão** para preencher o exemplo. A personagem em pixel art, **Ale do RH**, oferece orientações sobre ponto, escala e banco de horas. Clique ou toque em **Outra dica** para ver a próxima.
+Os campos começam vazios. Use **Restaurar padrão** para preencher o exemplo. Clique em **Calcular** ou pressione Enter para ver o resultado. Depois de editar um campo, calcule novamente para ver o novo horário.
+
+Ao abrir o aplicativo, **Ale do RH** já aparece com um personagem escolhido automaticamente. Use **Trocar personagem** para abrir a **Família do RH** e escolher outro acompanhante, incluindo a **Mãe da Ale do RH** e a gatinha **Felicia do RH**, que fica no colo da Ale. A dupla muda de pose durante a edição e usa um quadro próprio de salto para comemorar com fogos após o cálculo. Use **Outra dica** para ver mais orientações sobre ponto, escala e banco de horas.
 
 ## Testar e publicar
 

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import {
-  BriefcaseBusiness, CalendarDays, Clock3, Coffee, Download, Eraser,
+  BriefcaseBusiness, Calculator, CalendarDays, Check, Clock3, Coffee, Download, Eraser,
   Info, LogIn, LogOut, RotateCcw, Timer,
 } from 'lucide-react';
 import { calculateShift, formatTime, parseTime } from './time.mjs';
-import { Mascot } from './Mascot';
+import { Mascot, MascotPicker, rememberMascot } from './Mascot';
+import type { MascotProfile } from './Mascot';
 
 const clockFields = {
   arrival: { name: 'arrival', label: 'Horário de entrada', kind: 'clock', icon: LogIn, action: 'Calcular entrada' },
@@ -20,22 +21,33 @@ type Mode = keyof typeof clockFields;
 type Field = (typeof clockFields)[Mode] | (typeof durationFields)[number];
 type Values = Record<Field['name'], string>;
 type Shift = ReturnType<typeof calculateShift>;
+type Submission = 'editing' | 'invalid' | 'confirmed';
 
 const defaultValues: Values = { arrival: '06:40', departure: '15:44', work: '08:24', breakTime: '00:40' };
 const emptyValues: Values = { arrival: '', departure: '', work: '', breakTime: '' };
 
-export function App() {
+export function App({ initialMascot }: { initialMascot: MascotProfile }) {
+  const [mascot, setMascot] = useState(initialMascot);
   const [mode, setMode] = useState<Mode>('departure');
   const [values, setValues] = useState(emptyValues);
   const [visited, setVisited] = useState<Partial<Record<Field['name'], boolean>>>({});
+  const [submission, setSubmission] = useState<Submission>('editing');
+  const [isTyping, setIsTyping] = useState(false);
+  const [celebrations, setCelebrations] = useState(0);
   const clockInput = useRef<HTMLInputElement>(null);
+  const mascotPicker = useRef<HTMLDialogElement>(null);
+
+  function openMascotPicker() {
+    const dialog = mascotPicker.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }
 
   const referenceName = mode === 'departure' ? 'arrival' : 'departure';
   const fields = [clockFields[referenceName], ...durationFields];
   const referenceTime = parseTime(values[referenceName], 'clock');
   const work = parseTime(values.work, 'duration');
   const breakTime = parseTime(values.breakTime, 'duration');
-  const shift = referenceTime !== null && work !== null && breakTime !== null
+  const shift = submission === 'confirmed' && referenceTime !== null && work !== null && breakTime !== null
     ? calculateShift(referenceTime, work, breakTime, mode)
     : null;
   const resultTime = shift ? formatTime(shift.time) : null;
@@ -47,10 +59,12 @@ export function App() {
       setValues((current) => ({ ...current, [mode]: resultTime }));
     }
     setMode(nextMode);
+    setSubmission('editing');
   }
 
   function changeValue(field: Field, value: string) {
     const minutes = /^\d{4}$/.test(value) ? parseTime(value, field.kind) : null;
+    setSubmission((current) => current === 'confirmed' ? 'editing' : current);
     setValues((current) => ({
       ...current,
       [field.name]: minutes === null ? value : formatTime(minutes),
@@ -58,12 +72,27 @@ export function App() {
   }
 
   function finishEditing(field: Field) {
+    setIsTyping(false);
     setVisited((current) => ({ ...current, [field.name]: true }));
     setValues((current) => {
       const minutes = parseTime(current[field.name], field.kind);
       const value = minutes === null ? current[field.name].trim() : formatTime(minutes);
       return { ...current, [field.name]: value };
     });
+  }
+
+  function confirmCalculation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const invalidField = fields.find(({ name }) => parsed[name] === null);
+    if (invalidField) {
+      setSubmission('invalid');
+      const input = event.currentTarget.elements.namedItem(invalidField.name);
+      if (input instanceof HTMLInputElement) input.focus();
+      return;
+    }
+
+    setSubmission('confirmed');
+    setCelebrations((count) => count + 1);
   }
 
   return (
@@ -81,7 +110,7 @@ export function App() {
 
       <div className="workbench">
         <div className="calculator surface">
-          <section className="calculator-inputs" aria-labelledby="inputs-title">
+          <form className="calculator-inputs" aria-labelledby="inputs-title" onSubmit={confirmCalculation}>
             <div className="section-heading">
               <h2 id="inputs-title">Dados da jornada</h2>
               <p id="time-format">Informe os horários no formato HH:MM.</p>
@@ -100,9 +129,10 @@ export function App() {
             <div className="fields">
               {fields.map((field) => {
                 const value = values[field.name];
-                const showError = value.trim() !== '' && parsed[field.name] === null
-                  && (visited[field.name] || value.trim().length >= 5);
-                const error = field.kind === 'clock'
+                const isEmpty = value.trim() === '';
+                const showError = parsed[field.name] === null && (submission === 'invalid'
+                  || (!isEmpty && (visited[field.name] || value.trim().length >= 5)));
+                const rangeError = field.kind === 'clock'
                   ? 'Use um horário entre 00:00 e 23:59.'
                   : 'Use até 99 horas e 59 minutos.';
 
@@ -112,6 +142,7 @@ export function App() {
                     <div className="field-control">
                       <input
                         id={field.name}
+                        name={field.name}
                         ref={field.kind === 'clock' ? clockInput : undefined}
                         type="text"
                         value={value}
@@ -122,24 +153,34 @@ export function App() {
                         aria-required="true"
                         aria-invalid={showError || undefined}
                         aria-describedby={showError ? `${field.name}-error` : 'time-format'}
+                        onFocus={() => setIsTyping(true)}
                         onChange={(event) => changeValue(field, event.currentTarget.value)}
                         onBlur={() => finishEditing(field)}
                       />
                       <field.icon size={17} strokeWidth={1.8} aria-hidden="true" />
                     </div>
-                    {showError && <p className="field-error" id={`${field.name}-error`}>{error}</p>}
+                    {showError && (
+                      <p className="field-error" id={`${field.name}-error`}>
+                        {isEmpty ? 'Preencha este campo.' : rangeError}
+                      </p>
+                    )}
                   </div>
                 );
               })}
             </div>
 
             <div className="actions">
+              <button className="button button-calculate" type="submit">
+                <Calculator size={17} aria-hidden="true" />
+                Calcular
+              </button>
               <button
                 className="button button-neutral"
                 type="button"
                 onClick={() => {
                   setValues(emptyValues);
                   setVisited({});
+                  setSubmission('editing');
                   clockInput.current?.focus();
                 }}
               >
@@ -152,18 +193,34 @@ export function App() {
                 onClick={() => {
                   setValues(defaultValues);
                   setVisited({});
+                  setSubmission('editing');
                 }}
               >
                 <RotateCcw size={17} aria-hidden="true" />
                 Restaurar padrão
               </button>
             </div>
-          </section>
+          </form>
 
-          <ShiftResult mode={mode} shift={shift} resultTime={resultTime} />
+          <ShiftResult mode={mode} shift={shift} resultTime={resultTime} confirmed={submission === 'confirmed'} />
         </div>
-        <Mascot />
+        <Mascot
+          profile={mascot}
+          mood={submission === 'confirmed' ? 'celebrating' : isTyping ? 'working' : 'greeting'}
+          celebrations={celebrations}
+          onChangeCharacter={openMascotPicker}
+        />
       </div>
+
+      <MascotPicker
+        pickerRef={mascotPicker}
+        selected={mascot}
+        onSelect={(profile) => {
+          setMascot(profile);
+          rememberMascot(profile);
+          mascotPicker.current?.close();
+        }}
+      />
 
       <section className="summary surface" aria-labelledby="summary-title">
         <h2 id="summary-title">Resumo da jornada</h2>
@@ -194,7 +251,12 @@ export function App() {
   );
 }
 
-function ShiftResult({ mode, shift, resultTime }: { mode: Mode; shift: Shift | null; resultTime: string | null }) {
+function ShiftResult({ mode, shift, resultTime, confirmed }: {
+  mode: Mode;
+  shift: Shift | null;
+  resultTime: string | null;
+  confirmed: boolean;
+}) {
   const { label, icon: Icon } = clockFields[mode];
   const offset = shift?.dayOffset ?? 0;
   let dayLabel = 'No mesmo dia';
@@ -220,9 +282,12 @@ function ShiftResult({ mode, shift, resultTime }: { mode: Mode; shift: Shift | n
         {shift ? (
           <span className="result-day"><CalendarDays size={15} aria-hidden="true" /> {dayLabel}</span>
         ) : (
-          <span className="result-hint">Preencha os três campos com horários válidos.</span>
+          <span className="result-hint">Preencha os campos e clique em Calcular.</span>
         )}
       </output>
+      <p className="result-confirmation" role="status">
+        {confirmed && <><Check size={16} aria-hidden="true" /> Cálculo confirmado</>}
+      </p>
     </section>
   );
 }

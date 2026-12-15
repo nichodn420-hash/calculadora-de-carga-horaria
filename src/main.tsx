@@ -1,11 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { selectMascotOnOpen } from './Mascot';
 import './styles.css';
+
+const mascot = selectMascotOnOpen();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <App initialMascot={mascot} />
   </StrictMode>,
 );
 
